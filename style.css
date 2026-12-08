@@ -1,0 +1,44 @@
+body {
+  background: #1e272e;
+  color: #f5f6fa;
+  font-family: sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hud {
+  display: flex;
+  gap: 30px;
+  font-size: 20px;
+  margin: 20px 0;
+}
+
+.hidden { display: none; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, 50px);
+  grid-template-rows: repeat(10, 50px);
+  gap: 2px;
+  background: #2f3640;
+  padding: 5px;
+  border-radius: 6px;
+}
+
+.cell {
+  width: 50px;
+  height: 50px;
+  background: #4cd137; /* Трава */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  user-select: none;
+}
+
+.cell.rock { background: #7f8fa6; }   /* Скала (непроходима) */
+.cell.chest { background: #fbc531; }
+.cell.forest { background: #447b5e; }  /* Сундук */
+.cell.enemy { background: #e84118; }  /* Враг (вход в бой) */
+.cell.hero { outline: 3px solid #ffffff; z-index: 2; background: rgb(130, 231, 242); }
