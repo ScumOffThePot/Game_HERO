@@ -77,18 +77,38 @@ document.addEventListener('keydown', (event) => {
         if(map[nextY][nextX] !== 1){
             hero.y = nextY;
             hero.x = nextX;
-            renderHero();
+            renderHero(hero.y,hero.x);
         }
     }
 })
 
 // ---- Функция отрисовки героя ----
-function renderHero(){
-    const targetCell = document.querySelector(`[data-x="${hero.x}"][data-y="${hero.y}"]`) // Поиск координат у div
-    const oldHeroCell = document.querySelector('.hero')
-    console.log(oldHeroCell)
+function renderHero(y,x){
+    const targetCell = document.querySelector(`[data-x="${hero.x}"][data-y="${hero.y}"]`); // Поиск координат у div
+    const oldHeroCell = document.querySelector('.hero');
     if(oldHeroCell){
         oldHeroCell.classList.remove('hero')
     }
-    targetCell.classList.add('hero')
+    targetCell.classList.add('hero');
+    appearanceButton(y,x);
+
+}
+
+// ---- Функция появления кнопки (Открыть сундук и в БОЙ!)----
+
+function appearanceButton(nextY,nextX){
+    const appearanceBtn = document.querySelector('#appearance-button');
+    switch (map[hero.y][hero.x]){
+        case 3:
+            appearanceBtn.classList.remove('hidden');
+            appearanceBtn.textContent = `Открыть сундкук`
+            break;
+        case 4:
+            appearanceBtn.classList.remove('hidden');
+            appearanceBtn.textContent = `В бой!`
+            break;
+        default:
+            appearanceBtn.classList.add('hidden');
+            break;
+    }
 }
