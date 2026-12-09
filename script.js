@@ -15,11 +15,15 @@ const worldGrid = document.querySelector('#world-grid');
 //const divMap = document.createElement('div');
 
 const hero = {
-    x: 1,
-    y: 3
+    x: 0,
+    y: 1
 }
+// Хранилище для всех тегов див, чтобы не отрисовывать их по одному для 
+// экономии памяти 
 
-let mind = document.createDocumentFragment();   
+let mind = document.createDocumentFragment();  
+
+// ----   Отрисовка карты   ----
 
 map.forEach((row, y) => {
     console.log(y)
@@ -46,6 +50,45 @@ map.forEach((row, y) => {
 })
 
 worldGrid.append(mind);
+renderHero() // Вызываем 1 раз в самом начале, чтобы поставить на стартовую позицию
 
-const targetCell = document.querySelector(`[data-x="${hero.x}"][data-y="${hero.y}"]`)
-targetCell.classList.add('hero')
+// ---- Передвижение игрока ----
+
+document.addEventListener('keydown', (event) => {
+    let nextY = hero.y;
+    let nextX = hero.x;
+    switch (event.code){
+        case 'KeyW':
+            nextY -= 1;
+            break;
+        case 'KeyS':
+            nextY += 1;
+            break;
+        case 'KeyA':
+            nextX -= 1;
+            break;
+        case 'KeyD':
+            nextX += 1;
+            break;
+        default:
+            return;
+    }
+    if((nextY >= 0 && nextY < 10) && (nextX >= 0 && nextX < 10)){
+        if(map[nextY][nextX] !== 1){
+            hero.y = nextY;
+            hero.x = nextX;
+            renderHero();
+        }
+    }
+})
+
+// ---- Функция отрисовки героя ----
+function renderHero(){
+    const targetCell = document.querySelector(`[data-x="${hero.x}"][data-y="${hero.y}"]`) // Поиск координат у div
+    const oldHeroCell = document.querySelector('.hero')
+    console.log(oldHeroCell)
+    if(oldHeroCell){
+        oldHeroCell.classList.remove('hero')
+    }
+    targetCell.classList.add('hero')
+}
