@@ -18,6 +18,7 @@ const hero = {
     x: 0,
     y: 1,
     gold: 0,
+    army: 10,
 }
 // Хранилище для всех тегов див, чтобы не отрисовывать их по одному для 
 // экономии памяти 
@@ -27,8 +28,6 @@ let mind = document.createDocumentFragment();
 // ----   Отрисовка карты   ----
 
 map.forEach((row, y) => {
-    console.log(y)
-    console.log(row)
     row.forEach((cellValue, x) => {
         const divMap = document.createElement('div');
         divMap.dataset.y = y;
@@ -53,6 +52,7 @@ map.forEach((row, y) => {
 worldGrid.append(mind);
 const appearanceBtn = document.querySelector('#appearance-button');
 const gold = document.querySelector('#gold');
+const army = document.querySelector('#army');
 
 
 renderHero() // Вызываем 1 раз в самом начале, чтобы поставить на стартовую позицию
@@ -90,32 +90,41 @@ document.addEventListener('keydown', (event) => {
 // ----  Действие по кнопке (Открыть сундук / в бой) ----
 
 appearanceBtn.addEventListener('click', () => {
-    hero.gold += 100;
-    gold.textContent = hero.gold;
-    let dd = document.querySelector('.hero').classList.remove('chest');
-    console.log(document.querySelector(`[data-y="${hero.y}"][data-x="${hero.x}"]`));
-    console.log(`data-y="${hero.y}"`);
-    map[hero.y][hero.x] = 0;
-    console.log(map)
-    
+    const heroPosition = document.querySelector('.hero')
 
+    switch (map[hero.y][hero.x]){
+        case 3:
+            hero.gold += 100;
+            gold.textContent = hero.gold;
+            heroPosition.classList.remove('chest');
+            appearanceBtn.classList.add('hidden');
+            map[hero.y][hero.x] = 0;
+            break
+        case 4:
+            hero.army -= 5;
+            army.textContent = hero.army;
+            heroPosition.classList.remove('enemy');
+            appearanceBtn.classList.add('hidden');
+            map[hero.y][hero.x] = 0;
+            break
+    }    
 })
 
 // ---- Функция отрисовки героя ----
-function renderHero(y,x){
+function renderHero(){
     const targetCell = document.querySelector(`[data-x="${hero.x}"][data-y="${hero.y}"]`); // Поиск координат у div
     const oldHeroCell = document.querySelector('.hero');
     if(oldHeroCell){
         oldHeroCell.classList.remove('hero')
     }
     targetCell.classList.add('hero');
-    appearanceButton(y,x);
+    appearanceButton();
 
 }
 
 // ---- Функция появления кнопки (Открыть сундук и в БОЙ!)----
 
-function appearanceButton(nextY,nextX){
+function appearanceButton(){
     switch (map[hero.y][hero.x]){
         case 3:
             appearanceBtn.classList.remove('hidden');
@@ -131,8 +140,4 @@ function appearanceButton(nextY,nextX){
     }
 }
 
-// ---- Функция открытия сундука или атаки врага ----
-function useButton(){
-    const appearanceBtn = document.querySelector('#appearance-button');
 
-}
