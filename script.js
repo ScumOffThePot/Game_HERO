@@ -11,7 +11,18 @@ const map = [
     [1,1,1,1,1,1,1,1,1,1],
 ]
 
+const mapBattle= [
+    [0,0,1,0,0,4,0],
+    [0,0,0,0,0,0,0],
+    [0,1,0,2,0,0,4],
+    [0,1,0,2,0,4,0],
+    [0,1,0,2,0,0,4],
+    [0,0,0,1,0,4,0],
+    [0,0,1,1,0,0,0],
+]
+
 const worldGrid = document.querySelector('#world-grid');
+const battleGrid = document.querySelector('#battle-grid');
 //const divMap = document.createElement('div');
 
 const hero = {
@@ -19,11 +30,14 @@ const hero = {
     y: 1,
     gold: 0,
     army: 10,
-}
+};
+const battleHero = { x: 0, y: 0 };
 // Хранилище для всех тегов див, чтобы не отрисовывать их по одному для 
 // экономии памяти 
 
 let mind = document.createDocumentFragment();  
+
+let mapBattleRender = document.createDocumentFragment();
 
 // ----   Отрисовка карты   ----
 
@@ -33,35 +47,66 @@ map.forEach((row, y) => {
         divMap.dataset.y = y;
         divMap.dataset.x = x;
         divMap.classList.add('cell');
-        if(cellValue === 1){
-            divMap.classList.add('rock');
-        }
-        if(cellValue === 2){
-            divMap.classList.add('forest');
-        }
-        if(cellValue === 3){
-            divMap.classList.add('chest');
-        }
-        if(cellValue === 4){
-            divMap.classList.add('enemy');
+        switch (cellValue){
+            case 1:
+                divMap.classList.add('rock');
+                break
+            case 2:
+                divMap.classList.add('forest');
+                break
+            case 3:
+                divMap.classList.add('chest');
+                break
+            case 4:
+                divMap.classList.add('enemy');
+
         }
         mind.append(divMap);
     })
 })
 
+mapBattle.forEach((row,y) => {
+    row.forEach((cellValue,x) => {
+        const divMapBattle = document.createElement('div');
+        divMapBattle.dataset.y = y;
+        divMapBattle.dataset.x = x;
+        divMapBattle.classList.add('cell');
+        switch (cellValue){
+            case 1:
+                divMapBattle.classList.add('rock');
+                break
+            case 2:
+                divMapBattle.classList.add('forest');
+                break
+            case 3:
+                divMapBattle.classList.add('chest');
+                break
+            case 4:
+                divMapBattle.classList.add('enemy');
+
+        }
+        mapBattleRender.append(divMapBattle);
+    })
+})
+
 worldGrid.append(mind);
-const appearanceBtn = document.querySelector('#appearance-button');
-const gold = document.querySelector('#gold');
-const army = document.querySelector('#army');
+const appearanceBtn = document.querySelector('#appearance-button'); // Кнопка при наступании на врага или золото
+const gold = document.querySelector('#gold'); // Золото в навбаре
+const army = document.querySelector('#army'); // Армия в навбаре
+const worldScreen = document.querySelector('#world-screen'); // Глобальная карта
+const battleScreen = document.querySelector('#battle-screen'); // Арена боя
+let isBattle = false; // Флаг боя
 
-
-renderHero() // Вызываем 1 раз в самом начале, чтобы поставить на стартовую позицию
+renderHero(worldGrid, hero); // Вызываем 1 раз в самом начале, чтобы поставить на стартовую позицию
 
 // ---- Передвижение игрока ----
 
 document.addEventListener('keydown', (event) => {
-    let nextY = hero.y;
-    let nextX = hero.x;
+    const currentUnit = isBattle ? battleHero : hero;
+    const currentMap = isBattle ? mapBattle : map;
+    const currentGrid = isBattle ? battleGrid : worldGrid;
+    let nextY = currentUnit.y;
+    let nextX = currentUnit.x;
     switch (event.code){
         case 'KeyW':
             nextY -= 1;
@@ -79,11 +124,16 @@ document.addEventListener('keydown', (event) => {
             return;
     }
     if((nextY >= 0 && nextY < 10) && (nextX >= 0 && nextX < 10)){
-        if(map[nextY][nextX] !== 1){
-            hero.y = nextY;
-            hero.x = nextX;
-            renderHero(hero.y,hero.x);
+        if(currentMap[nextY][nextX] !== 1){
+            currentUnit.y = nextY;
+            currentUnit.x = nextX;
+            renderHero(currentGrid,currentUnit);
+
+            if (!isBattle){
+                appearanceButton();
+            }
         }
+
     }
 })
 
@@ -91,7 +141,6 @@ document.addEventListener('keydown', (event) => {
 
 appearanceBtn.addEventListener('click', () => {
     const heroPosition = document.querySelector('.hero')
-
     switch (map[hero.y][hero.x]){
         case 3:
             hero.gold += 100;
@@ -101,25 +150,28 @@ appearanceBtn.addEventListener('click', () => {
             map[hero.y][hero.x] = 0;
             break
         case 4:
+            isBattle = true;
             hero.army -= 5;
             army.textContent = hero.army;
             heroPosition.classList.remove('enemy');
             appearanceBtn.classList.add('hidden');
             map[hero.y][hero.x] = 0;
+            worldScreen.classList.add('hidden');
+            battleScreen.classList.remove('hidden');
+            battleGrid.append(mapBattleRender)
+            renderHero(battleGrid, battleHero);
             break
     }    
 })
 
 // ---- Функция отрисовки героя ----
-function renderHero(){
-    const targetCell = document.querySelector(`[data-x="${hero.x}"][data-y="${hero.y}"]`); // Поиск координат у div
-    const oldHeroCell = document.querySelector('.hero');
+function renderHero(container, unit){
+    const targetCell = container.querySelector(`[data-x="${unit.x}"][data-y="${unit.y}"]`); // Поиск координат у div
+    const oldHeroCell = container.querySelector('.hero');
     if(oldHeroCell){
         oldHeroCell.classList.remove('hero')
     }
     targetCell.classList.add('hero');
-    appearanceButton();
-
 }
 
 // ---- Функция появления кнопки (Открыть сундук и в БОЙ!)----

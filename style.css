@@ -42,3 +42,14 @@ body {
 .cell.forest { background: #447b5e; }  /* Сундук */
 .cell.enemy { background: #e84118; }  /* Враг (вход в бой) */
 .cell.hero { outline: 3px solid #ffffff; z-index: 2; background: rgb(130, 231, 242); }
+
+
+.grid-battle {
+  display: grid;
+  grid-template-columns: repeat(7, 50px);
+  grid-template-rows: repeat(7, 50px);
+  gap: 0px;
+  background: #2f3640;
+  padding: 5px;
+  border-radius: 6px;
+}
