@@ -102,11 +102,13 @@ renderHero(worldGrid, hero); // Вызываем 1 раз в самом нача
 // ---- Передвижение игрока ----
 
 document.addEventListener('keydown', (event) => {
-    const currentUnit = isBattle ? battleHero : hero;
-    const currentMap = isBattle ? mapBattle : map;
-    const currentGrid = isBattle ? battleGrid : worldGrid;
-    let nextY = currentUnit.y;
-    let nextX = currentUnit.x;
+    const currentUnit = isBattle ? battleHero : hero; // Координаты в зависимости от боя
+    const currentMap = isBattle ? mapBattle : map; // Карта в зависимости есть ли бой
+    const currentGrid = isBattle ? battleGrid : worldGrid; // Отрисовка карты боя или глобальной карты
+    const rows = currentMap.length;
+    const cols = currentMap[0].length;
+    let nextY = currentUnit.y; // Универсальные координаты во время боя или глобальная карта
+    let nextX = currentUnit.x; // Универсальные координаты во время боя или глобальная карта
     switch (event.code){
         case 'KeyW':
             nextY -= 1;
@@ -123,14 +125,32 @@ document.addEventListener('keydown', (event) => {
         default:
             return;
     }
-    if((nextY >= 0 && nextY < 10) && (nextX >= 0 && nextX < 10)){
+    if((nextY >= 0 && nextY < rows) && (nextX >= 0 && nextX < cols)){
         if(currentMap[nextY][nextX] !== 1){
-            currentUnit.y = nextY;
-            currentUnit.x = nextX;
+            currentUnit.y = nextY; // Универсальные изменение координатов в зависимости идет ли бой
+            currentUnit.x = nextX; // Универсальные изменение координатов в зависимости идет ли бой
             renderHero(currentGrid,currentUnit);
 
-            if (!isBattle){
-                appearanceButton();
+            if (!isBattle){ // Проверка на то, идет ли бой
+                appearanceButton(); 
+            }
+            else{
+                switch(currentMap[currentUnit.y][currentUnit.x]){
+                    case 4:
+                    hero.army -= 1;
+                    army.textContent = hero.army;
+                    currentGrid.querySelector('.hero').classList.remove('enemy');
+                    currentMap[currentUnit.y][currentUnit.x] = 0;
+                    console.log(currentMap);
+                    console.log(battleHero);
+                    break
+                }
+            }
+            if(!currentMap.flat().includes(4)){
+                isBattle = false;
+                battleScreen.classList.add('hidden');
+                worldScreen.classList.remove('hidden');
+                renderHero(worldGrid, hero);
             }
         }
 
@@ -141,27 +161,47 @@ document.addEventListener('keydown', (event) => {
 
 appearanceBtn.addEventListener('click', () => {
     const heroPosition = document.querySelector('.hero')
-    switch (map[hero.y][hero.x]){
-        case 3:
-            hero.gold += 100;
-            gold.textContent = hero.gold;
-            heroPosition.classList.remove('chest');
-            appearanceBtn.classList.add('hidden');
-            map[hero.y][hero.x] = 0;
-            break
-        case 4:
-            isBattle = true;
-            hero.army -= 5;
-            army.textContent = hero.army;
-            heroPosition.classList.remove('enemy');
-            appearanceBtn.classList.add('hidden');
-            map[hero.y][hero.x] = 0;
-            worldScreen.classList.add('hidden');
-            battleScreen.classList.remove('hidden');
-            battleGrid.append(mapBattleRender)
-            renderHero(battleGrid, battleHero);
-            break
-    }    
+    if(!isBattle){
+        switch (map[hero.y][hero.x]){
+            case 3:
+                hero.gold += 100;
+                gold.textContent = hero.gold;
+                heroPosition.classList.remove('chest');
+                appearanceBtn.classList.add('hidden');
+                map[hero.y][hero.x] = 0;
+                break
+            case 4:
+                isBattle = true;
+                hero.army -= 5;
+                army.textContent = hero.army;
+                heroPosition.classList.remove('enemy');
+                appearanceBtn.classList.add('hidden');
+                map[hero.y][hero.x] = 0;
+                worldScreen.classList.add('hidden');
+                battleScreen.classList.remove('hidden');
+                battleGrid.append(mapBattleRender)
+                renderHero(battleGrid, battleHero);
+                break
+        }
+    }
+    // if(isBattle){
+    //     console.log('Z nen')
+    //     console.log(battleHero)
+    //     switch (mapBattle[battleHero.y][battleHero.x]){
+    //         case 4:
+    //             console.log('dasdasojdas')
+    //             hero.army -= 1;
+    //             army.textContent = hero.army;
+    //             heroPosition.classList.remove('enemy');
+    //             appearanceBtn.classList.add('hidden');
+    //             mapBattle[battleHero.y][battleHero.x] = 0;
+    //             battleScreen.classList.add('hidden');
+    //             battleScreen.classList.remove('hidden');
+    //             battleGrid.append(mapBattleRender)
+    //             renderHero(battleGrid, battleHero);
+    //             break
+    //     }
+    // }      
 })
 
 // ---- Функция отрисовки героя ----
