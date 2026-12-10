@@ -39,6 +39,8 @@ body {
 
 .cell.rock { background: #7f8fa6; }   /* Скала (непроходима) */
 .cell.chest { background: #fbc531; }
+.cell.door { background: #977312; }
+.cell.key {background: rgb(209, 255, 4);}
 .cell.forest { background: #447b5e; }  /* Сундук */
 .cell.enemy { background: #e84118; }  /* Враг (вход в бой) */
 .cell.hero { outline: 3px solid #ffffff; z-index: 2; background: rgb(130, 231, 242); }
