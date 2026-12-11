@@ -1,12 +1,10 @@
 import { hero, battleHero, state } from "./Js/state.js";
-import { map, mapBattle } from "./Js/map.js";
+import {mapBattle } from "./Js/map.js";
 import { worldGrid, renderWorldMap, renderHero, appearanceBtn,appearanceButton,randerBattleMap, battleGrid,
-    worldScreen,battleScreen,army,gold
+    worldScreen,battleScreen,army,gold,procedureMapArr,
 } from "./Js/render.js";
-
 renderWorldMap()
 
-let isKey = false;
 
 function generationBettleMap(){
     battleGrid.replaceChildren();
@@ -32,7 +30,7 @@ renderHero(worldGrid, hero); // Вызываем 1 раз в самом нача
 
 document.addEventListener('keydown', (event) => {
     const currentUnit = state.isBattle ? battleHero : hero; // Координаты в зависимости от боя
-    const currentMap = state.isBattle ? mapBattle : map; // Карта в зависимости есть ли бой
+    const currentMap = state.isBattle ? mapBattle : procedureMapArr; // Карта в зависимости есть ли бой
     const currentGrid = state.isBattle ? battleGrid : worldGrid; // Отрисовка карты боя или глобальной карты
     const rows = currentMap.length;
     const cols = currentMap[0].length;
@@ -122,3 +120,23 @@ appearanceBtn.addEventListener('click', () => {
         }
     }    
 })
+
+
+// function procedureMap(rows,columns){
+//     const procedureMapArr = [];
+//     for(let y = 0; y < rows; y++){
+//         const row = [];
+//         for(let x = 0; x < columns; x++){
+//             if(y === 0 || y === rows - 1 || x === 0 || x === columns - 1){
+//                 row.push(1);
+//             }
+//             else{
+//                 row.push(0);
+//             }
+//         }
+//         procedureMapArr.push(row);
+//     }
+//     return procedureMapArr;
+// }
+
+//console.log(procedureMap(20,20));

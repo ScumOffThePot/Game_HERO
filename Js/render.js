@@ -1,5 +1,5 @@
 import { hero } from "./state.js";
-import {map, mapBattle} from './map.js';
+import {mapBattle, procedureMap} from './map.js';
 
 export const worldGrid = document.querySelector('#world-grid');
 export const battleGrid = document.querySelector('#battle-grid');
@@ -12,10 +12,12 @@ export const battleScreen = document.querySelector('#battle-screen'); // Аре�
 
 // ----   Отрисовка карты   ----
 
+export const procedureMapArr = procedureMap(30,30);
+
 export function renderWorldMap(){
     let mind = document.createDocumentFragment();  
 
-    map.forEach((row, y) => {
+    procedureMapArr.forEach((row, y) => {
         row.forEach((cellValue, x) => {
             const divMap = document.createElement('div');
             divMap.dataset.y = y;
@@ -51,18 +53,25 @@ export function renderWorldMap(){
 
 // ---- Функция отрисовки героя ----
 export function renderHero(container, unit){
+    const cellStep = 102; // 60px клетка + 2px gap
+    const center = 500;  // Половина окна камеры (1000 / 2)
+    const halfCell = 50; // Половина клетки (60 / 2)
+
+    const offsetX = center - hero.x * cellStep - halfCell;
+    const offsetY = center - hero.y * cellStep - halfCell;
     const targetCell = container.querySelector(`[data-x="${unit.x}"][data-y="${unit.y}"]`); // Поиск координат у div
     const oldHeroCell = container.querySelector('.hero');
     if(oldHeroCell){
         oldHeroCell.classList.remove('hero')
     }
+    worldGrid.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
     targetCell.classList.add('hero');
 }
 
 // ---- Функция появления кнопки (Открыть сундук и в БОЙ!)----
 
 export function appearanceButton(){
-    switch (map[hero.y][hero.x]){
+    switch (procedureMapArr[hero.y][hero.x]){
         case 3:
             appearanceBtn.classList.remove('hidden');
             appearanceBtn.textContent = `Открыть сундкук`
