@@ -1,40 +1,9 @@
-const map = [
-    [1,1,1,1,1,1,1,1,1,1],
-    [0,0,0,5,0,0,0,0,0,1],
-    [1,0,0,1,0,0,0,0,0,1],
-    [1,0,0,1,1,0,0,0,0,1],
-    [1,0,0,0,1,2,0,0,0,1],
-    [1,0,0,0,0,1,0,0,0,1],
-    [1,2,1,4,1,1,4,2,2,1],
-    [1,0,0,0,1,2,0,0,0,1],
-    [1,6,3,0,1,2,0,0,3,1],
-    [1,1,1,1,1,1,1,1,1,1],
-]
-
-const mapBattle= [
-    [0,0,1,0,0,0,0],
-    [0,0,0,0,0,0,0],
-    [0,1,0,2,0,0,0],
-    [0,1,0,2,0,0,0],
-    [0,1,0,2,0,0,0],
-    [0,0,0,1,0,0,0],
-    [0,0,1,1,0,0,0],
-]
-
-const arrBlock = [1,5]
+import { hero, battleHero, state } from "./Js/state.js";
+import { map, mapBattle } from "./Js/map.js";
 
 const worldGrid = document.querySelector('#world-grid');
 const battleGrid = document.querySelector('#battle-grid');
-//const divMap = document.createElement('div');
 
-const hero = {
-    x: 0,
-    y: 1,
-    gold: 0,
-    army: 10,
-    key: 0,
-};
-const battleHero = { x: 0, y: 0 };
 // Хранилище для всех тегов див, чтобы не отрисовывать их по одному для 
 // экономии памяти 
 
@@ -109,7 +78,6 @@ const gold = document.querySelector('#gold'); // Золото в навбаре
 const army = document.querySelector('#army'); // Армия в навбаре
 const worldScreen = document.querySelector('#world-screen'); // Глобальная карта
 const battleScreen = document.querySelector('#battle-screen'); // Арена боя
-let isBattle = false; // Флаг боя
 let isKey = false;
 
 function generationBettleMap(){
@@ -136,9 +104,9 @@ renderHero(worldGrid, hero); // Вызываем 1 раз в самом нача
 // ---- Передвижение игрока ----
 
 document.addEventListener('keydown', (event) => {
-    const currentUnit = isBattle ? battleHero : hero; // Координаты в зависимости от боя
-    const currentMap = isBattle ? mapBattle : map; // Карта в зависимости есть ли бой
-    const currentGrid = isBattle ? battleGrid : worldGrid; // Отрисовка карты боя или глобальной карты
+    const currentUnit = state.isBattle ? battleHero : hero; // Координаты в зависимости от боя
+    const currentMap = state.isBattle ? mapBattle : map; // Карта в зависимости есть ли бой
+    const currentGrid = state.isBattle ? battleGrid : worldGrid; // Отрисовка карты боя или глобальной карты
     const rows = currentMap.length;
     const cols = currentMap[0].length;
     let nextY = currentUnit.y; // Универсальные координаты во время боя или глобальная карта
@@ -165,7 +133,7 @@ document.addEventListener('keydown', (event) => {
             currentUnit.x = nextX; // Универсальные изменение координатов в зависимости идет ли бой
             renderHero(currentGrid,currentUnit);
 
-            if (!isBattle){ // Проверка на то, идет ли бой
+            if (!state.isBattle){ // Проверка на то, идет ли бой
                 appearanceButton(); 
             }
             else{
@@ -182,8 +150,8 @@ document.addEventListener('keydown', (event) => {
                 }
             }
             // ---- Проверка на то, есть ли враги на карте боя, если нет, то выйти на глобальную карту ----
-            if(!currentMap.flat().includes(4) && isBattle === true){
-                isBattle = false;
+            if(!currentMap.flat().includes(4) && state.isBattle === true){
+                state.isBattle = false;
                 battleScreen.classList.add('hidden');
                 worldScreen.classList.remove('hidden');
                 renderHero(worldGrid, hero);
@@ -197,7 +165,7 @@ document.addEventListener('keydown', (event) => {
 
 appearanceBtn.addEventListener('click', () => {
     const heroPosition = document.querySelector('.hero')
-    if(!isBattle){
+    if(!state.isBattle){
         switch (map[hero.y][hero.x]){
             case 3:
                 hero.gold += 100;
@@ -207,7 +175,7 @@ appearanceBtn.addEventListener('click', () => {
                 map[hero.y][hero.x] = 0;
                 break
             case 4:
-                isBattle = true;
+                state.isBattle = true;
                 hero.army -= 5;
                 army.textContent = hero.army;
                 heroPosition.classList.remove('enemy');
